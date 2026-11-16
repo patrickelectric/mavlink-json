@@ -1475,32 +1475,6 @@
       ]
     },
     {
-      "name": "MAV_GOTO",
-      "description": "Actions that may be specified in MAV_CMD_OVERRIDE_GOTO to override mission execution.",
-      "entries": [
-        {
-          "name": "MAV_GOTO_DO_HOLD",
-          "value": 0,
-          "description": "Hold at the current position."
-        },
-        {
-          "name": "MAV_GOTO_DO_CONTINUE",
-          "value": 1,
-          "description": "Continue with the next item in mission execution."
-        },
-        {
-          "name": "MAV_GOTO_HOLD_AT_CURRENT_POSITION",
-          "value": 2,
-          "description": "Hold at the current position of the system"
-        },
-        {
-          "name": "MAV_GOTO_HOLD_AT_SPECIFIED_POSITION",
-          "value": 3,
-          "description": "Hold at the position specified in the parameters of the DO_HOLD action"
-        }
-      ]
-    },
-    {
       "name": "MAV_MODE",
       "description": "Predefined OR-combined MAV_MODE_FLAG values. These can simplify using the flags when setting modes. Note that manual input is enabled in all modes as a safety override.",
       "deprecated": {
@@ -3284,7 +3258,7 @@
     },
     {
       "name": "MAV_CMD",
-      "description": "Commands to be executed by the MAV. They can be executed on user request, or as part of a mission script. If the action is used in a mission, the parameter mapping to the waypoint/mission message is as follows: Param 1, Param 2, Param 3, Param 4, X: Param 5, Y:Param 6, Z:Param 7. This command list is similar what ARINC 424 is for commercial aircraft: A data format how to interpret waypoint/mission data. NaN and INT32_MAX may be used in float/integer params (respectively) to indicate optional/default values (e.g. to use the component's current yaw or latitude rather than a specific value). See https://mavlink.io/en/guide/xml_schema.html#MAV_CMD for information about the structure of the MAV_CMD entries",
+      "description": "Commands to be executed by the MAV. They can be executed on user request, or as part of a mission script. If the action is used in a mission, the parameter mapping to the waypoint/mission message is as follows: Param 1, Param 2, Param 3, Param 4, X: Param 5, Y:Param 6, Z:Param 7. Params 5, 6, 7 labelled Latitude/X, Longitude/Y, Altitude/Z are global or local coordinates according to the frame of the COMMAND_INT or MISSION_ITEM_INT that carries the command; the encoding is defined by the x, y, z fields of those messages. When sent in COMMAND_LONG (no frame field), the default frame documented by the command is used (e.g. MAV_CMD_DO_ORBIT); if none is documented, params 5 and 6 are latitude and longitude, and the altitude frame is implementation-defined. This command list is similar to what ARINC 424 is for commercial aircraft: A data format how to interpret waypoint/mission data. NaN and INT32_MAX may be used in float/integer params (respectively) to indicate optional/default values (e.g. to use the component's current yaw or latitude rather than a specific value). See https://mavlink.io/en/guide/xml_schema.html#MAV_CMD for information about the structure of the MAV_CMD entries",
       "entries": [
         {
           "name": "MAV_CMD_NAV_WAYPOINT",
@@ -3322,19 +3296,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3347,14 +3321,6 @@
           "command": "true",
           "description": "Loiter around this waypoint an unlimited amount of time",
           "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
             {
               "index": "3",
               "label": "Radius",
@@ -3369,19 +3335,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3418,19 +3384,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3440,14 +3406,14 @@
           "hasLocation": "true",
           "isDestination": "true",
           "mission": "true",
-          "description": "Loiter at the specified latitude, longitude and altitude for a certain amount of time. Multicopter vehicles stop at the point (within a vehicle-specific acceptance radius). Forward-only moving vehicles (e.g. fixed-wing) circle the point with the specified radius/direction. If the Heading Required parameter (2) is non-zero forward moving aircraft will only leave the loiter circle once heading towards the next waypoint.",
+          "description": "Loiter at the specified position for a certain amount of time. Multicopter vehicles stop at the point (within a vehicle-specific acceptance radius). Forward-only moving vehicles (e.g. fixed-wing) circle the point with the specified radius/direction. If the Heading Required parameter (2) is non-zero forward moving aircraft will only leave the loiter circle once heading towards the next waypoint.",
           "params": [
             {
               "index": "1",
               "label": "Time",
               "units": "s",
               "minValue": "0",
-              "description": "Loiter time (only starts once Lat, Lon and Alt is reached)."
+              "description": "Loiter time (only starts once the position is reached)."
             },
             {
               "index": "2",
@@ -3468,19 +3434,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3489,37 +3455,7 @@
           "value": 20,
           "mission": "true",
           "command": "true",
-          "description": "Return to launch location",
-          "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
-            }
-          ]
+          "description": "Return to launch location"
         },
         {
           "name": "MAV_CMD_NAV_LAND",
@@ -3543,10 +3479,6 @@
               "description": "Precision land mode."
             },
             {
-              "index": "3",
-              "description": "Empty."
-            },
-            {
               "index": "4",
               "label": "Yaw Angle",
               "units": "deg",
@@ -3554,19 +3486,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude."
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude."
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Landing altitude (ground level in current frame)."
+              "description": "Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3586,10 +3518,6 @@
               "description": "Minimum pitch (if airspeed sensor present), desired pitch without sensor"
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
               "index": "3",
               "label": "Flags",
               "enum": "NAV_TAKEOFF_FLAGS",
@@ -3603,19 +3531,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3690,10 +3618,6 @@
               "description": "Minimum pitch (if airspeed sensor present), desired pitch without sensor"
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
               "index": "3",
               "label": "Ascend Rate",
               "units": "m/s",
@@ -3741,26 +3665,6 @@
               "description": "Climb or Descend (0 = Neutral, command completes when within 5m of this command's altitude, 1 = Climbing, command completes when at or above this command's altitude, 2 = Descending, command completes when at or below this command's altitude."
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
               "index": "7",
               "label": "Altitude",
               "units": "m",
@@ -3774,7 +3678,7 @@
           "hasLocation": "true",
           "isDestination": "true",
           "mission": "true",
-          "description": "Begin loiter at the specified Latitude and Longitude. If Lat=Lon=0, then loiter at the current position. Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint.",
+          "description": "Begin loiter at the specified position. If Lat=Lon=0 (global frame), then loiter at the current position. Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint.",
           "params": [
             {
               "index": "1",
@@ -3789,10 +3693,6 @@
               "description": "Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, negative counter-clockwise, 0 means no change to standard loiter."
             },
             {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
               "index": "4",
               "label": "Xtrack Location",
               "minValue": "0",
@@ -3802,19 +3702,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -3833,14 +3733,6 @@
               "description": "System ID (of the FOLLOW_TARGET beacon). Send 0 to disable follow-me and return to the default position hold mode."
             },
             {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
               "index": "4",
               "label": "Altitude Mode",
               "minValue": "0",
@@ -3853,10 +3745,6 @@
               "label": "Altitude",
               "units": "m",
               "description": "Altitude above home. (used if mode=2)"
-            },
-            {
-              "index": "6",
-              "description": "Reserved"
             },
             {
               "index": "7",
@@ -3951,17 +3839,17 @@
             {
               "index": "5",
               "label": "Latitude/X",
-              "description": "Center point latitude (if no MAV_FRAME specified) / X coordinate according to MAV_FRAME. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting."
+              "description": "Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting."
             },
             {
               "index": "6",
               "label": "Longitude/Y",
-              "description": "Center point longitude (if no MAV_FRAME specified) / Y coordinate according to MAV_FRAME. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting."
+              "description": "Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting."
             },
             {
               "index": "7",
               "label": "Altitude/Z",
-              "description": "Center point altitude (MSL) (if no MAV_FRAME specified) / Z coordinate according to MAV_FRAME. NaN: Use current vehicle altitude."
+              "description": "Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. NaN: Use current vehicle altitude."
             }
           ]
         },
@@ -3987,11 +3875,6 @@
               "description": "Minor axis radius of the figure eight. Defines the radius of the two circles that make up the figure. Negative value has no effect. NaN: The radius will be set to the default loiter radius."
             },
             {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
               "index": "4",
               "label": "Orientation",
               "units": "rad",
@@ -4000,17 +3883,17 @@
             {
               "index": "5",
               "label": "Latitude/X",
-              "description": "Center point latitude/X coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering."
+              "description": "Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering."
             },
             {
               "index": "6",
               "label": "Longitude/Y",
-              "description": "Center point longitude/Y coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering."
+              "description": "Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering."
             },
             {
               "index": "7",
               "label": "Altitude/Z",
-              "description": "Center point altitude MSL/Z coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX or NaN: Use current vehicle altitude."
+              "description": "Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX or NaN: Use current vehicle altitude."
             }
           ]
         },
@@ -4033,19 +3916,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -4077,10 +3960,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "ROI index (allows a vehicle to manage multiple ROI's)"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
             },
             {
               "index": "5",
@@ -4124,10 +4003,6 @@
               "description": "0: Disable full path planning (without resetting map), 1: Enable, 2: Enable and reset map/occupancy grid, 3: Enable and reset planned route, but not occupancy grid"
             },
             {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
               "index": "4",
               "label": "Yaw",
               "units": "deg",
@@ -4136,17 +4011,17 @@
             {
               "index": "5",
               "label": "Latitude/X",
-              "description": "Latitude/X of goal"
+              "description": "Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
               "label": "Longitude/Y",
-              "description": "Longitude/Y of goal"
+              "description": "Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
               "label": "Altitude/Z",
-              "description": "Altitude/Z of goal"
+              "description": "Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -4166,31 +4041,19 @@
               "description": "Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing)"
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
               "index": "5",
               "label": "Latitude/X",
-              "description": "Latitude/X of goal"
+              "description": "Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
               "label": "Longitude/Y",
-              "description": "Longitude/Y of goal"
+              "description": "Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
               "label": "Altitude/Z",
-              "description": "Altitude/Z of goal"
+              "description": "Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -4204,18 +4067,10 @@
           "description": "Takeoff from ground using VTOL mode, and transition to forward flight with specified heading. The command should be ignored by vehicles that dont support both VTOL and fixed-wing flight (multicopters, boats,etc.).",
           "params": [
             {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
               "index": "2",
               "label": "Transition Heading",
               "enum": "VTOL_TRANSITION_HEADING",
               "description": "Front transition heading."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
             },
             {
               "index": "4",
@@ -4225,19 +4080,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -4257,10 +4112,6 @@
               "description": "Landing behaviour."
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
               "index": "3",
               "label": "Approach Altitude",
               "units": "m",
@@ -4274,19 +4125,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Ground Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude (ground level) relative to the current coordinate frame. NaN to use system default landing altitude (ignore value)."
+              "description": "Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. NaN to use system default landing altitude (ignore value)."
             }
           ]
         },
@@ -4302,30 +4153,6 @@
               "label": "Enable",
               "enum": "MAV_BOOL",
               "description": "Guided mode on (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE turns guided mode off. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4366,18 +4193,6 @@
               "maxValue": "59",
               "increment": "1",
               "description": "second (24h format, UTC, -1 to ignore)"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4398,69 +4213,27 @@
               "description": "Maximum distance to descend."
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
         {
           "name": "MAV_CMD_NAV_LAST",
           "value": 95,
-          "description": "NOP - This command is only used to mark the upper limit of the NAV/ACTION commands in the enumeration",
-          "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
-            }
-          ]
+          "description": "NOP - This command is only used to mark the upper limit of the NAV/ACTION commands in the enumeration"
         },
         {
           "name": "MAV_CMD_CONDITION_DELAY",
@@ -4474,30 +4247,6 @@
               "units": "s",
               "minValue": "0",
               "description": "Delay"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4513,26 +4262,6 @@
               "label": "Rate",
               "units": "m/s",
               "description": "Descent / Ascend rate."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
             },
             {
               "index": "7",
@@ -4554,30 +4283,6 @@
               "units": "m",
               "minValue": "0",
               "description": "Distance."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4616,55 +4321,13 @@
               "label": "Relative",
               "enum": "MAV_BOOL",
               "description": "Relative offset (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
         {
           "name": "MAV_CMD_CONDITION_LAST",
           "value": 159,
-          "description": "NOP - This command is only used to mark the upper limit of the CONDITION commands in the enumeration",
-          "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
-            }
-          ]
+          "description": "NOP - This command is only used to mark the upper limit of the CONDITION commands in the enumeration"
         },
         {
           "name": "MAV_CMD_DO_SET_MODE",
@@ -4687,22 +4350,6 @@
               "index": "3",
               "label": "Custom Submode",
               "description": "Custom sub mode - this is system specific, please refer to the individual autopilot specifications for details."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4725,26 +4372,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Repeat count"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4774,26 +4401,6 @@
               "units": "%",
               "minValue": "-2",
               "description": "Throttle (-1 indicates no change, -2 indicates return to default vehicle throttle value)"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "5",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "6",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "0"
             }
           ]
         },
@@ -4875,26 +4482,6 @@
               "index": "2",
               "label": "Value",
               "description": "Parameter value"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4918,26 +4505,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Setting. (1=on, 0=off, others possible depending on system hardware)"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -4968,22 +4535,6 @@
               "units": "s",
               "minValue": "0",
               "description": "Cycle time."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5008,26 +4559,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Pulse Width Modulation."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5066,18 +4597,6 @@
               "units": "s",
               "minValue": "0",
               "description": "Cycle time."
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5095,30 +4614,6 @@
               "maxValue": "1",
               "increment": "1",
               "description": "Flight termination activated if > 0.5. Otherwise not activated and ACK with MAV_RESULT_FAILED."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5139,26 +4634,6 @@
               "label": "Frame",
               "enum": "MAV_FRAME",
               "description": "Frame of new altitude."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5226,22 +4701,6 @@
           "description": "Mission item to specify the start of a failsafe/landing return-path segment (the end of the segment is the next MAV_CMD_DO_LAND_START item). A vehicle that is using missions for landing (e.g. in a return mode) will join the mission on the closest path of the return-path segment (instead of MAV_CMD_DO_LAND_START or the nearest waypoint). The main use case is to minimize the failsafe flight path in corridor missions, where the inbound/outbound paths are constrained (by geofences) to the same particular path. The MAV_CMD_DO_RETURN_PATH_START would be placed at the start of the return path. If a failsafe occurs on the outbound path the vehicle will move to the nearest point on the return path (which is parallel for this kind of mission), effectively turning round and following the shortest path to landing. If a failsafe occurs on the inbound path the vehicle is already on the return segment and will continue to landing. The Latitude/Longitude/Altitude are optional, and may be set to 0 if not needed. If specified, the item defines the waypoint at which the return segment starts. If sent using as a command, the vehicle will perform a mission landing (using the land segment if defined) or reject the command if mission landings are not supported, or no mission landing is defined. When used as a command any position information in the command is ignored.",
           "params": [
             {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude. 0: not used."
@@ -5268,22 +4727,6 @@
           "command": "true",
           "description": "Mission item to mark the start of a mission landing pattern, or a command to land with a mission landing pattern. When used in a mission, this is a marker for the start of a sequence of mission items that represent a landing pattern. It should be followed by a navigation item that defines the first waypoint of the landing sequence. The start marker positional params are used only for selecting what landing pattern to use if several are defined in the mission (the selected pattern will be the one with the marker position that is closest to the vehicle when a landing is commanded). If the marker item position has zero-values for latitude, longitude, and altitude, then landing pattern selection is instead based on the position of the first waypoint in the landing sequence. When sent as a command it triggers a landing using a mission landing pattern. The location parameters are not used in this case, and should be set to 0.",
           "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
             {
               "index": "5",
               "label": "Latitude",
@@ -5320,26 +4763,6 @@
               "label": "Speed",
               "units": "m/s",
               "description": "Landing speed"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5354,30 +4777,6 @@
               "label": "Altitude",
               "units": "m",
               "description": "Altitude"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5387,7 +4786,7 @@
           "hasLocation": "true",
           "isDestination": "true",
           "command": "true",
-          "description": "Reposition the vehicle to a specific WGS84 global position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead).",
+          "description": "Reposition the vehicle to a specific position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead).",
           "params": [
             {
               "index": "1",
@@ -5416,19 +4815,19 @@
             },
             {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude"
+              "label": "Latitude/X",
+              "description": "Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude"
+              "label": "Longitude/Y",
+              "description": "Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude"
+              "description": "Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -5444,30 +4843,6 @@
               "label": "Continue",
               "enum": "MAV_BOOL",
               "description": "Continue mission (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE pauses the current mission or reposition command and holds current position (a VTOL capable vehicle should enter hover mode (multicopter and VTOL planes); a plane should loiter with the default loiter radius). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
-              "index": "5",
-              "description": "Reserved"
-            },
-            {
-              "index": "6",
-              "description": "Reserved"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -5483,30 +4858,6 @@
               "label": "Reverse",
               "enum": "MAV_BOOL",
               "description": "Reverse direction (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies forward direction. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5525,32 +4876,20 @@
               "description": "Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals)."
             },
             {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
               "index": "5",
-              "label": "Latitude",
-              "description": "Latitude of ROI location"
+              "label": "Latitude/X",
+              "description": "ROI latitude (global frame) or X coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "6",
-              "label": "Longitude",
-              "description": "Longitude of ROI location"
+              "label": "Longitude/Y",
+              "description": "ROI longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME."
             },
             {
               "index": "7",
-              "label": "Altitude",
+              "label": "Altitude/Z",
               "units": "m",
-              "description": "Altitude of ROI location"
+              "description": "ROI altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME."
             }
           ]
         },
@@ -5564,18 +4903,6 @@
               "index": "1",
               "label": "Gimbal device ID",
               "description": "Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals)."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
             },
             {
               "index": "5",
@@ -5608,30 +4935,6 @@
               "index": "1",
               "label": "Gimbal device ID",
               "description": "Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals)."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5693,18 +4996,6 @@
               "maxValue": "2",
               "increment": "1",
               "description": "Recording: 0: disabled, 1: enabled compressed, 2: enabled raw"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -5736,10 +5027,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Region of interest index. (allows a vehicle to manage multiple ROI's)"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
             },
             {
               "index": "5",
@@ -5981,18 +5268,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6016,26 +5291,6 @@
               "label": "Types",
               "enum": "FENCE_TYPE",
               "description": "Fence types to enable or disable as a bitmask. 0: field is unused/all fences should be enabled or disabled (for compatibility reasons). Parameter is ignored if param1=2."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6051,30 +5306,6 @@
               "label": "Action",
               "enum": "PARACHUTE_ACTION",
               "description": "Action"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6121,10 +5352,6 @@
               "label": "Test Order",
               "enum": "MOTOR_TEST_ORDER",
               "description": "Motor test order."
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6140,30 +5367,6 @@
               "label": "Inverted",
               "enum": "MAV_BOOL",
               "description": "Inverted flight (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies normal flight. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6186,26 +5389,6 @@
               "label": "Action",
               "enum": "GRIPPER_ACTIONS",
               "description": "Gripper action to perform."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6227,26 +5410,6 @@
               "label": "Axis",
               "enum": "AUTOTUNE_AXIS",
               "description": "Specify axes for which autotuning is enabled/disabled. 0 indicates the field is unused (for compatibility reasons). If 0 the autopilot will follow its default behaviour, which is usually to tune all axes."
-            },
-            {
-              "index": "3",
-              "description": "Empty."
-            },
-            {
-              "index": "4",
-              "description": "Empty."
-            },
-            {
-              "index": "5",
-              "description": "Empty."
-            },
-            {
-              "index": "6",
-              "description": "Empty."
-            },
-            {
-              "index": "7",
-              "description": "Empty."
             }
           ]
         },
@@ -6274,22 +5437,6 @@
               "label": "Angle",
               "enum": "MAV_BOOL",
               "description": "Relative final angle (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6323,22 +5470,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6368,18 +5499,6 @@
               "index": "4",
               "label": "Q4",
               "description": "quaternion param q4, z (0 in null-rotation)"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6404,26 +5523,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Component ID"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6459,18 +5558,6 @@
               "units": "m",
               "minValue": "0",
               "description": "Horizontal move limit - if vehicle moves more than this distance from its location at the moment the command was executed, the command will be aborted and the mission will continue. 0 means no horizontal move limit."
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6505,18 +5592,6 @@
               "label": "Options",
               "enum": "ENGINE_CONTROL_OPTIONS",
               "description": "A bitmask of options for engine control"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6538,63 +5613,13 @@
               "label": "Reset Mission",
               "enum": "MAV_BOOL",
               "description": "Reset mission. A value of MAV_BOOL_TRUE resets jump counters to initial values and changes mission state \"completed\" to be \"active\" or \"paused\". Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
         {
           "name": "MAV_CMD_DO_LAST",
           "value": 240,
-          "description": "NOP - This command is only used to mark the upper limit of the DO commands in the enumeration",
-          "params": [
-            {
-              "index": "1",
-              "description": "Empty"
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
-            }
-          ]
+          "description": "NOP - This command is only used to mark the upper limit of the DO commands in the enumeration"
         },
         {
           "name": "MAV_CMD_PREFLIGHT_CALIBRATION",
@@ -6710,30 +5735,6 @@
               "index": "1",
               "label": "Actuator ID",
               "description": "1: Trigger actuator ID assignment and direction mapping. 0: Cancel command."
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
-              "index": "5",
-              "description": "Reserved"
-            },
-            {
-              "index": "6",
-              "description": "Reserved"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -6750,32 +5751,12 @@
               "description": "Action to perform on the persistent parameter storage"
             },
             {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
               "index": "3",
               "label": "Logging Rate",
               "units": "Hz",
               "minValue": "-1",
               "increment": "1",
               "description": "Onboard logging: 0: Ignore, 1: Start default rate logging, -1: Stop logging, > 1: logging rate (e.g. set to 1000 for 1000 Hz logging)"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6812,10 +5793,6 @@
               "description": "MAVLink Component ID targeted in param3 (0 for all components)."
             },
             {
-              "index": "5",
-              "description": "Reserved (set to 0)"
-            },
-            {
               "index": "6",
               "label": "Conditions",
               "enum": "REBOOT_SHUTDOWN_CONDITIONS",
@@ -6824,55 +5801,6 @@
             {
               "index": "7",
               "description": "WIP: ID (e.g. camera ID -1 for all IDs)"
-            }
-          ]
-        },
-        {
-          "name": "MAV_CMD_OVERRIDE_GOTO",
-          "value": 252,
-          "hasLocation": "true",
-          "isDestination": "true",
-          "command": "true",
-          "description": "Override current mission with command to pause mission, pause mission and move to position, continue/resume mission. When param 1 indicates that the mission is paused (MAV_GOTO_DO_HOLD), param 2 defines whether it holds in place or moves to another position.",
-          "params": [
-            {
-              "index": "1",
-              "label": "Continue",
-              "enum": "MAV_GOTO",
-              "description": "MAV_GOTO_DO_HOLD: pause mission and either hold or move to specified position (depending on param2), MAV_GOTO_DO_CONTINUE: resume mission."
-            },
-            {
-              "index": "2",
-              "label": "Position",
-              "enum": "MAV_GOTO",
-              "description": "MAV_GOTO_HOLD_AT_CURRENT_POSITION: hold at current position, MAV_GOTO_HOLD_AT_SPECIFIED_POSITION: hold at specified position."
-            },
-            {
-              "index": "3",
-              "label": "Frame",
-              "enum": "MAV_FRAME",
-              "description": "Coordinate frame of hold point."
-            },
-            {
-              "index": "4",
-              "label": "Yaw",
-              "units": "deg",
-              "description": "Desired yaw angle."
-            },
-            {
-              "index": "5",
-              "label": "Latitude/X",
-              "description": "Latitude/X position."
-            },
-            {
-              "index": "6",
-              "label": "Longitude/Y",
-              "description": "Longitude/Y position."
-            },
-            {
-              "index": "7",
-              "label": "Altitude/Z",
-              "description": "Altitude/Z position."
             }
           ]
         },
@@ -6932,10 +5860,6 @@
               "maxValue": "180",
               "default": "0",
               "description": "Fixed pitch angle that the camera will hold in oblique mode if the mount is actuated in the pitch axis."
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -6950,36 +5874,6 @@
               "label": "Standard Mode",
               "enum": "MAV_STANDARD_MODE",
               "description": "The mode to set."
-            },
-            {
-              "index": "2",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "5",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "6",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7027,30 +5921,10 @@
               "description": "Timeout after which the test command expires and the output is restored to the previous value. A timeout has to be set for safety reasons. A timeout of 0 means to restore the previous value immediately."
             },
             {
-              "index": "3",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
               "index": "5",
               "label": "Output Function",
               "enum": "ACTUATOR_OUTPUT_FUNCTION",
               "description": "Actuator Output function"
-            },
-            {
-              "index": "6",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "0"
             }
           ]
         },
@@ -7067,35 +5941,10 @@
               "description": "Actuator configuration action"
             },
             {
-              "index": "2",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
               "index": "5",
               "label": "Output Function",
               "enum": "ACTUATOR_OUTPUT_FUNCTION",
               "description": "Actuator Output function"
-            },
-            {
-              "index": "6",
-              "reserved": "true",
-              "default": "0"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "0"
             }
           ]
         },
@@ -7183,37 +6032,7 @@
           "name": "MAV_CMD_GET_HOME_POSITION",
           "value": 410,
           "command": "true",
-          "description": "Request the home position from the vehicle. The vehicle will ACK the command and emit the HOME_POSITION message.",
-          "params": [
-            {
-              "index": "1",
-              "description": "Reserved"
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
-              "index": "5",
-              "description": "Reserved"
-            },
-            {
-              "index": "6",
-              "description": "Reserved"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
-            }
-          ]
+          "description": "Request the home position from the vehicle. The vehicle will ACK the command and emit the HOME_POSITION message."
         },
         {
           "name": "MAV_CMD_INJECT_FAILURE",
@@ -7401,10 +6220,6 @@
               "label": "Protocol",
               "enum": "MAV_BOOL",
               "description": "Request supported protocol versions by all nodes on the network (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7419,10 +6234,6 @@
               "label": "Version",
               "enum": "MAV_BOOL",
               "description": "Request autopilot version (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7437,10 +6248,6 @@
               "label": "Capabilities",
               "enum": "MAV_BOOL",
               "description": "Request camera capabilities (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7455,10 +6262,6 @@
               "label": "Settings",
               "enum": "MAV_BOOL",
               "description": "Request camera settings (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7480,10 +6283,6 @@
               "label": "Information",
               "enum": "MAV_BOOL",
               "description": "Request storage information (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "3",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7511,10 +6310,6 @@
               "label": "Reset Image Log",
               "enum": "MAV_BOOL",
               "description": "Reset Image Log (without formatting storage medium) (MAV_BOOL_TRUE). This will reset CAMERA_CAPTURE_STATUS.image_count and CAMERA_IMAGE_CAPTURED.image_index. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "4",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7529,10 +6324,6 @@
               "label": "Capture Status",
               "enum": "MAV_BOOL",
               "description": "Request camera capture status (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7547,10 +6338,6 @@
               "label": "Flight Information",
               "enum": "MAV_BOOL",
               "description": "Request flight information (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Reserved (all remaining params)"
             }
           ]
         },
@@ -7596,21 +6383,6 @@
               "label": "Camera Mode",
               "enum": "CAMERA_MODE",
               "description": "Camera mode"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7639,11 +6411,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7672,11 +6439,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7906,19 +6668,6 @@
               "minValue": "1",
               "increment": "1",
               "description": "Capture sequence number starting from 1. This is only valid for single-capture (param3 == 1), otherwise set to 0. Increment the capture ID for each capture command to prevent double captures when a command is re-transmitted."
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7936,34 +6685,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "2",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -7979,34 +6700,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Sequence number for missing CAMERA_IMAGE_CAPTURED message"
-            },
-            {
-              "index": "2",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -8175,24 +6868,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -8217,29 +6892,6 @@
               "maxValue": "255",
               "increment": "1",
               "description": "Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission."
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -8332,30 +6984,6 @@
               "minValue": "0",
               "increment": "1",
               "description": "Format: 0: ULog"
-            },
-            {
-              "index": "2",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "3",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "4",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "5",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "6",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "7",
-              "description": "Reserved (set to 0)"
             }
           ]
         },
@@ -8364,37 +6992,7 @@
           "value": 2511,
           "mission": "true",
           "command": "true",
-          "description": "Request to stop streaming log data over MAVLink",
-          "params": [
-            {
-              "index": "1",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "2",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "3",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "4",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "5",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "6",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "7",
-              "description": "Reserved (set to 0)"
-            }
-          ]
+          "description": "Request to stop streaming log data over MAVLink"
         },
         {
           "name": "MAV_CMD_AIRFRAME_CONFIGURATION",
@@ -8412,29 +7010,6 @@
               "index": "2",
               "label": "Landing Gear Position",
               "description": "Landing gear position (Down: 0, Up: 1, NaN for no change)"
-            },
-            {
-              "index": "3",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "4",
-              "reserved": "true",
-              "default": "NaN"
-            },
-            {
-              "index": "5",
-              "reserved": "true"
-            },
-            {
-              "index": "6",
-              "reserved": "true"
-            },
-            {
-              "index": "7",
-              "reserved": "true",
-              "default": "NaN"
             }
           ]
         },
@@ -8449,30 +7024,6 @@
               "label": "Enable",
               "enum": "MAV_BOOL",
               "description": "Start transmission over high latency telemetry (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE stops transmission. Values not equal to 0 or 1 are invalid."
-            },
-            {
-              "index": "2",
-              "description": "Empty"
-            },
-            {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty"
-            },
-            {
-              "index": "6",
-              "description": "Empty"
-            },
-            {
-              "index": "7",
-              "description": "Empty"
             }
           ]
         },
@@ -8612,14 +7163,6 @@
               "description": "Use altitude (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE ignores altitude. Values not equal to 0 or 1 are invalid."
             },
             {
-              "index": "3",
-              "description": "Empty"
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude"
@@ -8645,22 +7188,6 @@
           "fence": "true",
           "description": "Fence return point (there can only be one such point in a geofence definition). If rally points are supported they should be used instead.",
           "params": [
-            {
-              "index": "1",
-              "description": "Reserved"
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
             {
               "index": "5",
               "label": "Latitude",
@@ -8702,14 +7229,6 @@
               "description": "Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group, must be the same for all points in each polygon"
             },
             {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude"
@@ -8718,10 +7237,6 @@
               "index": "6",
               "label": "Longitude",
               "description": "Longitude"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -8741,18 +7256,6 @@
               "description": "Polygon vertex count. This is the number of vertices in the current polygon (all vertices will have the same number)."
             },
             {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude"
@@ -8761,10 +7264,6 @@
               "index": "6",
               "label": "Longitude",
               "description": "Longitude"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -8790,14 +7289,6 @@
               "description": "Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group"
             },
             {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude"
@@ -8806,10 +7297,6 @@
               "index": "6",
               "label": "Longitude",
               "description": "Longitude"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -8828,18 +7315,6 @@
               "description": "Radius."
             },
             {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
               "index": "5",
               "label": "Latitude",
               "description": "Latitude"
@@ -8848,10 +7323,6 @@
               "index": "6",
               "label": "Longitude",
               "description": "Longitude"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -8863,22 +7334,6 @@
           "rally": "true",
           "description": "Rally point. You can have multiple rally points defined.",
           "params": [
-            {
-              "index": "1",
-              "description": "Reserved"
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
             {
               "index": "5",
               "label": "Latitude",
@@ -8901,37 +7356,7 @@
           "name": "MAV_CMD_UAVCAN_GET_NODE_INFO",
           "value": 5200,
           "command": "true",
-          "description": "Commands the vehicle to respond with a sequence of messages UAVCAN_NODE_INFO, one message per every UAVCAN node that is online. Note that some of the response messages can be lost, which the receiver can detect easily by checking whether every received UAVCAN_NODE_STATUS has a matching message UAVCAN_NODE_INFO received earlier; if not, this command should be sent again in order to request re-transmission of the node information messages.",
-          "params": [
-            {
-              "index": "1",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "2",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "3",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "4",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "5",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "6",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "7",
-              "description": "Reserved (set to 0)"
-            }
-          ]
+          "description": "Commands the vehicle to respond with a sequence of messages UAVCAN_NODE_INFO, one message per every UAVCAN node that is online. Note that some of the response messages can be lost, which the receiver can detect easily by checking whether every received UAVCAN_NODE_STATUS has a matching message UAVCAN_NODE_INFO received earlier; if not, this command should be sent again in order to request re-transmission of the node information messages."
         },
         {
           "name": "MAV_CMD_DO_SET_SAFETY_SWITCH_STATE",
@@ -8944,30 +7369,6 @@
               "label": "Desired State",
               "enum": "SAFETY_SWITCH_STATE",
               "description": "New safety switch state."
-            },
-            {
-              "index": "2",
-              "description": "Empty."
-            },
-            {
-              "index": "3",
-              "description": "Empty."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
-            },
-            {
-              "index": "5",
-              "description": "Empty."
-            },
-            {
-              "index": "6",
-              "description": "Empty."
-            },
-            {
-              "index": "7",
-              "description": "Empty."
             }
           ]
         },
@@ -8975,37 +7376,7 @@
           "name": "MAV_CMD_DO_ADSB_OUT_IDENT",
           "value": 10001,
           "command": "true",
-          "description": "Trigger the start of an ADSB-out IDENT. This should only be used when requested to do so by an Air Traffic Controller in controlled airspace. This starts the IDENT which is then typically held for 18 seconds by the hardware per the Mode A, C, and S transponder spec.",
-          "params": [
-            {
-              "index": "1",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "2",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "3",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "4",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "5",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "6",
-              "description": "Reserved (set to 0)"
-            },
-            {
-              "index": "7",
-              "description": "Reserved (set to 0)"
-            }
-          ]
+          "description": "Trigger the start of an ADSB-out IDENT. This should only be used when requested to do so by an Air Traffic Controller in controlled airspace. This starts the IDENT which is then typically held for 18 seconds by the hardware per the Mode A, C, and S transponder spec."
         },
         {
           "name": "MAV_CMD_PAYLOAD_PREPARE_DEPLOY",
@@ -9087,30 +7458,6 @@
               "maxValue": "101",
               "increment": "1",
               "description": "Operation mode. 0: Abort deployment, continue normal mission. 1: switch to payload deployment mode. 100: delete first payload deployment request. 101: delete all payload deployment requests."
-            },
-            {
-              "index": "2",
-              "description": "Reserved"
-            },
-            {
-              "index": "3",
-              "description": "Reserved"
-            },
-            {
-              "index": "4",
-              "description": "Reserved"
-            },
-            {
-              "index": "5",
-              "description": "Reserved"
-            },
-            {
-              "index": "6",
-              "description": "Reserved"
-            },
-            {
-              "index": "7",
-              "description": "Reserved"
             }
           ]
         },
@@ -9142,18 +7489,6 @@
               "label": "Longitude",
               "units": "deg",
               "description": "Longitude."
-            },
-            {
-              "index": "5",
-              "description": "Empty."
-            },
-            {
-              "index": "6",
-              "description": "Empty."
-            },
-            {
-              "index": "7",
-              "description": "Empty."
             }
           ]
         },
@@ -9188,18 +7523,6 @@
               "label": "Rate",
               "units": "m/s",
               "description": "Release rate (negative to wind)."
-            },
-            {
-              "index": "5",
-              "description": "Empty."
-            },
-            {
-              "index": "6",
-              "description": "Empty."
-            },
-            {
-              "index": "7",
-              "description": "Empty."
             }
           ]
         },
@@ -9304,10 +7627,6 @@
               "index": "3",
               "label": "accuracy",
               "description": "estimated one standard deviation accuracy of the measurement. Set to NaN if not known."
-            },
-            {
-              "index": "4",
-              "description": "Empty"
             },
             {
               "index": "5",
@@ -9974,30 +8293,6 @@
               "index": "1",
               "label": "bus",
               "description": "Bus number (0 to disable forwarding, 1 for first bus, 2 for 2nd bus, 3 for 3rd bus)."
-            },
-            {
-              "index": "2",
-              "description": "Empty."
-            },
-            {
-              "index": "3",
-              "description": "Empty."
-            },
-            {
-              "index": "4",
-              "description": "Empty."
-            },
-            {
-              "index": "5",
-              "description": "Empty."
-            },
-            {
-              "index": "6",
-              "description": "Empty."
-            },
-            {
-              "index": "7",
-              "description": "Empty."
             }
           ]
         }
@@ -17843,12 +16138,12 @@
         {
           "name": "y",
           "type": "int32_t",
-          "description": "PARAM6 / y position: local: x position in meters * 1e4, global: longitude in degrees *10^7"
+          "description": "PARAM6 / local: y position in meters * 1e4, global: longitude in degrees * 10^7"
         },
         {
           "name": "z",
           "type": "float",
-          "description": "PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame."
+          "description": "PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame)."
         },
         {
           "name": "mission_type",
@@ -17979,7 +16274,7 @@
           "name": "z",
           "type": "float",
           "invalid": "NaN",
-          "description": "PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame)."
+          "description": "PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame)."
         }
       ]
     },
@@ -22002,7 +20297,7 @@
     {
       "name": "ESTIMATOR_STATUS",
       "id": 230,
-      "description": "Estimator status message including flags, innovation test ratios and estimated accuracies. The flags message is an integer bitmask containing information on which EKF outputs are valid. See the ESTIMATOR_STATUS_FLAGS enum definition for further information. The innovation test ratios show the magnitude of the sensor innovation divided by the innovation check threshold. Under normal operation the innovation test ratios should be below 0.5 with occasional values up to 1.0. Values greater than 1.0 should be rare under normal operation and indicate that a measurement has been rejected by the filter. The user should be notified if an innovation test ratio greater than 1.0 is recorded. Notifications for values in the range between 0.5 and 1.0 should be optional and controllable by the user.",
+      "description": "Estimator status message including flags, innovation test ratios and estimated accuracies. The flags message is an integer bitmask containing information on which EKF outputs are valid. See the ESTIMATOR_STATUS_FLAGS enum definition for further information. The innovation test ratios show the magnitude of the sensor innovation divided by the innovation check threshold, i.e. `|innovation| / (gate * sqrt(innovation variance))`, where the gate is the check threshold in standard deviations. This is the square root of the test statistic `innovation^2 / (gate^2 * innovation variance)` that estimators commonly use internally: the two agree only at 0 and 1.0 (a ratio of 0.5 is a test statistic of 0.25). A ratio may be low-pass filtered, and where a measurement has several components or sources the sender reports a single combined value. A ratio may be NaN if the corresponding measurement is not being fused. Under normal operation the innovation test ratios should be below 0.5 with occasional values up to 1.0. Values greater than 1.0 should be rare under normal operation and indicate that a measurement has been rejected by the filter. The user should be notified if an innovation test ratio greater than 1.0 is recorded. Notifications for values in the range between 0.5 and 1.0 should be optional and controllable by the user.",
       "fields": [
         {
           "name": "time_usec",
@@ -26333,7 +24628,7 @@
         {
           "name": "y",
           "type": "int32_t",
-          "description": "Y coordinate of center point. Coordinate system depends on frame field: local = x position in meters * 1e4, global = latitude in degrees * 1e7."
+          "description": "Y coordinate of center point. Coordinate system depends on frame field: local = y position in meters * 1e4, global = longitude in degrees * 1e7."
         },
         {
           "name": "z",
