@@ -3169,6 +3169,12 @@
           "name": "REBOOT_SHUTDOWN_ACTION_REBOOT_TO_MASS_STORAGE",
           "value": 5,
           "description": "Reboot component into a mass storage mode."
+        },
+        {
+          "name": "REBOOT_SHUTDOWN_ACTION_REBOOT_TO_ROM_BOOTLOADER",
+          "value": 6,
+          "description": "Reboot a component into its ROM bootloader. This is the chips-vendors ROM bootloader (such as the STM32 USB DFU or NXP i.MX RT serial downloader, not the flight flight stack's own bootloader). The ROM bootloader allows vendor tools to rewrite all of flash, including the flight stack's bootloader. The component stays in the ROM bootloader until it is reset or power cycled. Components should refuse this action if they run secure (signed) firmware, since the ROM bootloader can write any image.",
+          "wip": true
         }
       ]
     },
@@ -12375,6 +12381,11 @@
           "description": "Traffic avoidance system like ADS-B or FLARM."
         },
         {
+          "name": "FAILURE_UNIT_SYSTEM_WINCH",
+          "value": 108,
+          "description": "Winch, e.g. as controlled by MAV_CMD_DO_WINCH and reported in WINCH_STATUS."
+        },
+        {
           "name": "FAILURE_UNIT_DATALINK_LTE",
           "value": 150,
           "description": "Data link over a cellular (LTE) connection."
@@ -16161,6 +16172,33 @@
           "name": "ESTIMATOR_SENSOR_FUSION_SOURCE_RANGING_BEACON",
           "value": 8,
           "description": "Ranging Beacon"
+        }
+      ]
+    },
+    {
+      "name": "ESTIMATOR_SENSOR_FUSION_ACTION",
+      "description": "Estimator sensor fusion action types. Used in MAV_CMD_ESTIMATOR_SENSOR_ENABLE. Stack is always cleared after an apply command.",
+      "wip": true,
+      "entries": [
+        {
+          "name": "ESTIMATOR_SENSOR_FUSION_ACTION_ADD",
+          "value": 0,
+          "description": "Stack the enable/disable actions on top of the currently cached ones. No changes are applied."
+        },
+        {
+          "name": "ESTIMATOR_SENSOR_FUSION_ACTION_APPLY",
+          "value": 1,
+          "description": "Apply the currently cached changes."
+        },
+        {
+          "name": "ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR",
+          "value": 2,
+          "description": "Clears the current stash of changes and starts a new one. No changes are applied."
+        },
+        {
+          "name": "ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR_AND_APPLY",
+          "value": 3,
+          "description": "Clear the cache, add the actions and apply them."
         }
       ]
     },
@@ -35765,9 +35803,17 @@
     {
       "name": "ESTIMATOR_SENSOR_FUSION_STATUS",
       "id": 514,
-      "description": "Status of estimator sensor fusion sources. Each array is indexed by ESTIMATOR_SENSOR_FUSION_SOURCE - 1. Each element is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.",
+      "description": "Status of estimator sensor fusion sources. Each array is indexed by ESTIMATOR_SENSOR_FUSION_SOURCE. Each element of intended and active is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.",
       "wip": true,
       "fields": [
+        {
+          "name": "estimator_instance",
+          "type": "uint8_t",
+          "default": "0",
+          "minValue": "0",
+          "increment": "1",
+          "description": "Estimator instance that is reporting its fusion status."
+        },
         {
           "name": "intended",
           "type": "uint8_t[9]",
@@ -35782,7 +35828,7 @@
           "name": "test_ratio",
           "type": "float[9]",
           "invalid": "[NaN]",
-          "description": "Per-source normalized innovation test ratio. NaN if not available."
+          "description": "Lowest per-source normalized innovation test ratio among the active instances. NaN if not available."
         }
       ]
     },
