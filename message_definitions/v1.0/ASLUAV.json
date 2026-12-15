@@ -11738,7 +11738,7 @@
         {
           "name": "TUNE_FORMAT_QBASIC1_1",
           "value": 1,
-          "description": "Format is QBasic 1.1 Play: https://www.qbasic.net/en/reference/qb11/Statement/PLAY-006.htm."
+          "description": "Format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play."
         },
         {
           "name": "TUNE_FORMAT_MML_MODERN",
@@ -25636,7 +25636,7 @@
     {
       "name": "PLAY_TUNE_V2",
       "id": 400,
-      "description": "Play vehicle tone/tune (buzzer). Supported tunes can be determined using SUPPORTED_TUNES. Supersedes message PLAY_TUNE.",
+      "description": "Play vehicle tone/tune (buzzer). Supported tunes can be determined using SUPPORTED_TUNES. Supersedes message PLAY_TUNE. The tune microservice is documented at https://mavlink.io/en/services/tune.html",
       "fields": [
         {
           "name": "target_system",
